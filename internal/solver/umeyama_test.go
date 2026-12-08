@@ -131,3 +131,11 @@ func TestSolveNoisyInputBoundedResidual(t *testing.T) {
 	}
 	test.That(t, maxResidual, test.ShouldBeLessThan, noiseMM*3)
 }
+
+func TestResiduals(t *testing.T) {
+	from := []r3.Vector{{X: 0, Y: 0, Z: 0}, {X: 100, Y: 0, Z: 0}, {X: 0, Y: 100, Z: 0}}
+	to := []r3.Vector{{X: 0, Y: 0, Z: 0}, {X: 100, Y: 0, Z: 0}, {X: 3, Y: 104, Z: 0}}
+
+	got := Residuals(spatialmath.NewZeroPose(), from, to)
+	test.That(t, got, test.ShouldResemble, []float64{0, 0, 5})
+}
