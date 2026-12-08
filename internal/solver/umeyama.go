@@ -86,6 +86,15 @@ func Solve(from, to []r3.Vector) (spatialmath.Pose, error) {
 	return spatialmath.NewPose(muTo.Sub(rMuFrom), rot), nil
 }
 
+// Residuals returns |t·from[i] − to[i]| for each correspondence.
+func Residuals(t spatialmath.Pose, from, to []r3.Vector) []float64 {
+	out := make([]float64, len(from))
+	for i := range from {
+		out[i] = spatialmath.TransformPointByPose(t, from[i]).Sub(to[i]).Norm()
+	}
+	return out
+}
+
 // TODO: replace with spatialmath.Centroid once we bump RDK past its export.
 func centroid(pts []r3.Vector) r3.Vector {
 	var s r3.Vector

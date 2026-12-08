@@ -3,6 +3,9 @@ package touch
 import (
 	"testing"
 
+	"github.com/golang/geo/r3"
+	"go.viam.com/rdk/resource"
+	"go.viam.com/rdk/utils"
 	"go.viam.com/test"
 )
 
@@ -94,4 +97,16 @@ func TestValidateRejectsEmptyPositionSaverEntry(t *testing.T) {
 	_, _, err := cfg.Validate("touch")
 	test.That(t, err, test.ShouldNotBeNil)
 	test.That(t, err.Error(), test.ShouldContainSubstring, "arms[0].position_savers[2]")
+}
+
+func TestConfigDecodesTCPOffset(t *testing.T) {
+	cfg, err := resource.TransformAttributeMap[*Config](utils.AttributeMap{
+		"arms": []interface{}{
+			map[string]interface{}{"name": "arm_a", "tcp_offset_mm": map[string]interface{}{"x": 1.5, "y": -2, "z": 150}},
+			map[string]interface{}{"name": "arm_b"},
+		},
+	})
+	test.That(t, err, test.ShouldBeNil)
+	test.That(t, cfg.Arms[0].TCPOffsetMM, test.ShouldResemble, r3.Vector{X: 1.5, Y: -2, Z: 150})
+	test.That(t, cfg.Arms[1].TCPOffsetMM, test.ShouldResemble, r3.Vector{})
 }

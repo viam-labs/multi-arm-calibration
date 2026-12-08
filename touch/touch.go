@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/golang/geo/r3"
 	"go.viam.com/rdk/components/arm"
 	toggleswitch "go.viam.com/rdk/components/switch"
 	"go.viam.com/rdk/logging"
@@ -34,6 +35,8 @@ type ArmConfig struct {
 	Name           string   `json:"name"`
 	HomePosition   string   `json:"home_position"`
 	PositionSavers []string `json:"position_savers"`
+	// Touch tip in the arm's flange frame; zero means the flange itself touches.
+	TCPOffsetMM r3.Vector `json:"tcp_offset_mm"`
 }
 
 func (cfg *Config) Validate(path string) ([]string, []string, error) {
@@ -115,11 +118,15 @@ func newTouch(_ context.Context, deps resource.Dependencies, conf resource.Confi
 
 func (s *service) DoCommand(ctx context.Context, cmd map[string]interface{}) (map[string]interface{}, error) {
 	if _, ok := cmd["calibrate"]; ok {
-		t, err := Calibrate(ctx, s.cfg, s.driver, s.poser)
+		res, err := Calibrate(ctx, s.cfg, s.driver, s.poser)
 		if err != nil {
 			return nil, err
 		}
-		return map[string]interface{}{"transform": poseToMap(t)}, nil
+		return map[string]interface{}{
+			"transform":       poseToMap(res.Transform),
+			"residuals_mm":    res.ResidualsMM,
+			"rms_residual_mm": res.RMSResidualMM,
+		}, nil
 	}
 	return nil, fmt.Errorf("unknown command: %v", cmd)
 }
